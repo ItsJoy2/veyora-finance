@@ -72,7 +72,6 @@
                         <th>Country</th>
                         <th>Wallet Balance</th>
                         <th>Profit Wallet</th>
-                        <th>Active Wallet</th>
                         <th>Total Investment</th>
                         <th>Total Earning</th>
                         <th>Referred By</th>
@@ -96,7 +95,6 @@
                             <td>{{ $user->country }}</td>
                             <td>${{ number_format($user->deposit_wallet ?? 0, 2) }}</td>
                             <td>${{ number_format($user->profit_wallet ?? 0, 2) }}</td>
-                            <td>${{ number_format($user->active_wallet ?? 0, 2) }}</td>
                             <td>${{ number_format($user->investors_sum_investment ?? 0, 2) }}</td>
                             <td>{{ number_format($user->total_earning ?? 0, 2) }}</td>
                             <td>{{ $user->referredBy->name ?? 'N/A' }}</td>
@@ -131,7 +129,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="10" class="text-center">No users found.</td>
+                            <td colspan="9" class="text-center">No users found.</td>
                         </tr>
                     @endforelse
                     </tbody>

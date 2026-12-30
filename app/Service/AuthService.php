@@ -126,8 +126,8 @@ class AuthService
             : 'emails.email-verification-otp';
 
         $subject = $isPasswordReset
-            ? 'Password Reset Code - Veyora Global'
-            : 'Verify Your Email - Veyora Global';
+            ? 'Password Reset Code - Veyora Finance'
+            : 'Verify Your Email - Veyora Finance';
 
         Mail::send($view, [
             'user' => $user,
@@ -141,6 +141,32 @@ class AuthService
     /**
      * Verify email OTP.
      */
+    // public function verifyEmail(string $email, string $otp): void
+    // {
+    //     $user = User::where('email', strtolower($email))->first();
+
+    //     if (!$user) {
+    //         throw ValidationException::withMessages([
+    //             'email' => 'User not found.',
+    //         ]);
+    //     }
+
+    //     if ($user->hasVerifiedEmail()) {
+    //         throw ValidationException::withMessages([
+    //             'email' => 'Email already verified.',
+    //         ]);
+    //     }
+
+    //     $this->verifyOtp($email, $otp, 'email_verification');
+
+    //     $user->markEmailAsVerified();
+
+    //     Cache::forget('admin_dashboard_data');
+    // }
+
+    /**
+ * Verify email OTP.
+ */
     public function verifyEmail(string $email, string $otp): void
     {
         $user = User::where('email', strtolower($email))->first();
@@ -159,7 +185,14 @@ class AuthService
 
         $this->verifyOtp($email, $otp, 'email_verification');
 
-        $user->markEmailAsVerified();
+        DB::transaction(function () use ($user) {
+            $user->markEmailAsVerified();
+
+            // Activate account after successful email verification.
+            $user->update([
+                'is_active' => true,
+            ]);
+        });
 
         Cache::forget('admin_dashboard_data');
     }

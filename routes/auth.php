@@ -1,9 +1,9 @@
 <?php
 
-use App\Http\Controllers\admin\AuthenticatedSessionController;
+use App\Http\Controllers\Admin\AuthenticatedSessionController;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('guest')->group(function () {
+Route::prefix('admin')->middleware('guest')->group(function () {
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');

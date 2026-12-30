@@ -28,7 +28,7 @@
 
                 <!-- Dashboard -->
                 <li class="nav-item {{ request()->is('dashboard') ? 'active' : '' }}">
-                    <a href="/dashboard">
+                    <a href="{{ route('dashboard') }}">
                         <i class="fas fa-home"></i>
                         <p>Dashboard</p>
                     </a>
@@ -150,11 +150,11 @@
                     </a>
                     <div class="collapse" id="settings">
                         <ul class="nav nav-collapse">
-                            <li><a href="/holidays"><span class="sub-item {{ Str::contains(request()->path(), 'holidays') ? 'active' : '' }}">Holidays Setting</span></a></li>
+                            {{-- <li><a href="/holidays"><span class="sub-item {{ Str::contains(request()->path(), 'holidays') ? 'active' : '' }}">Holidays Setting</span></a></li> --}}
                             <li><a href="/withdraws/settings"><span class="sub-item">Withdraws Settings</span></a></li>
                             <li><a href="/transfer-settings"><span class="sub-item">Transfer Settings</span></a></li>
                             <li><a href="/ReferralsSettings"><span class="sub-item">Referral Settings</span></a></li>
-                            <li><a href="/level-commissions"><span class="sub-item">Level Settings</span></a></li>
+                            {{-- <li><a href="/level-commissions"><span class="sub-item">Level Settings</span></a></li> --}}
                             <li><a href="{{route('admin.general.settings')}}"><span class="sub-item">General Settings</span></a></li>
                         </ul>
                     </div>

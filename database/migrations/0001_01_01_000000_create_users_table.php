@@ -22,7 +22,6 @@ return new class extends Migration
             $table->string('country_code',10);
             $table->decimal('deposit_wallet', 20, 8)->default(0.00000000);
             $table->decimal('profit_wallet', 20, 8)->default(0.00000000);
-            $table->decimal('active_wallet', 20, 8)->default(0.00000000);
             $table->string('refer_code', 6)->unique();
             $table->foreignId('refer_by')->nullable()->constrained('users')->nullOnDelete();
             $table->boolean('is_active')->default(false);
@@ -52,13 +51,13 @@ return new class extends Migration
 
        DB::table('users')->insert([
            'name' => 'admin',
-           'email' => 'admin@veyora.com',
+           'email' => 'admin@veyora.finance',
            'mobile' => '0123456789',
-           'password' => Hash::make('112233'),
+           'password' => Hash::make('Admin123$'),
            'role' => 'admin',
            'is_active' => true,
            'is_block' => false,
-           'refer_code' => 'admin',
+           'refer_code' => 'AJ',
            'country' => 'US',
            'country_code' => '+990',
            'email_verified_at' => now(),

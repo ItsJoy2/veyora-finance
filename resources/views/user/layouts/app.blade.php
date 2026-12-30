@@ -10,17 +10,21 @@
 
     @if (($layout ?? 'dashboard') === 'dashboard')
 
-        @include('user.layouts.partials.__sidebar')
+        <div class="app-shell">
 
-        <div class="main">
+            @include('user.layouts.partials.__sidebar')
 
-            @include('user.layouts.partials.__header')
+            <div class="main">
 
-            <main class="container-fluid p-3 p-lg-4">
-                @yield('content')
-            </main>
+                @include('user.layouts.partials.__header')
 
-            @include('user.layouts.partials.__footer')
+                <main class="container-fluid p-3 p-lg-4 main-content">
+                    @yield('content')
+                </main>
+
+                @include('user.layouts.partials.__footer')
+
+            </div>
 
         </div>
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ $generalSettings->app_name ?? 'Capitronix Admin' }}</title>
+    <title>{{ $generalSettings->app_name ?? 'Veyora Finance Admin' }}</title>
 
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -31,7 +31,7 @@
 
         /* Watermark */
         body::before {
-            content: "Capitronix";
+            content: "Veyora Finance";
             position: absolute;
             top: 50%;
             left: 50%;
@@ -134,7 +134,7 @@
 <body>
 <div class="login-wrapper">
     <div class="logo">
-        <img src="{{ asset('storage/' . $generalSettings->logo) }}" alt="Capitronix Logo">
+        <img src="{{ asset('storage/' . $generalSettings->logo) }}" alt="Vayora Finance Logo">
     </div>
     <h2>Admin Login</h2>
 

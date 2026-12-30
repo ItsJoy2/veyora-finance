@@ -18,7 +18,7 @@
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <button class="btn btn-primary" type="submit">Filter</button>
+                        <button class="btn btn-gold" type="submit">Filter</button>
                         <a href="{{ route('deposit.index') }}" class="btn btn-secondary">Reset</a>
                     </div>
                 </div>

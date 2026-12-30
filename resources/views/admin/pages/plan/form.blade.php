@@ -31,12 +31,13 @@
         <option value="yearly" {{ old('return_type', $plan->return_type ?? '') == 'yearly' ? 'selected' : '' }}>Yearly</option>
     </select>
 </div>
-
-<div class="form-group">
+    <input type="number" name="stock" class="form-control"
+           value="0" required hidden>
+{{-- <div class="form-group">
     <label>Stock</label>
     <input type="number" name="stock" class="form-control"
            value="{{ old('stock', $plan->stock ?? 0) }}" required>
-</div>
+</div> --}}
 
 <div class="form-group">
     <label>Status</label>

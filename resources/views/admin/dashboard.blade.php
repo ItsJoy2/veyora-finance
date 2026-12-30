@@ -16,53 +16,88 @@
         @endif
 
 
-        {{-- Country-wise Users Pie Chart --}}
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-body">
-                <h5 class="card-title fw-bold mb-3">Users by Country</h5>
-                <div class="d-flex justify-content-center">
-                    <canvas id="countryPieChart" style="max-width:100%; height:300px;"></canvas>
-                </div>
-            </div>
-        </div>
+{{-- User Overview & Country Chart --}}
+<div class="card shadow-sm mb-4 border-0">
+    <div class="card-body">
+        <div class="row g-4 align-items-center">
 
-
-        {{-- Users Section --}}
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-body">
+            {{-- Left: User Overview --}}
+            <div class="col-lg-5">
                 <h5 class="card-title fw-bold mb-4">User Overview</h5>
-                <div class="row g-4">
-                    @php
-                        $users = [
-                            ['label' => 'Total Users', 'value' => $dashboardData['totalUser'], 'icon' => 'fas fa-user', 'bg' => 'bg-success', 'filter' => 'all'],
-                            ['label' => 'Active Users', 'value' => $dashboardData['activeUser'], 'icon' => 'fas fa-users-cog', 'bg' => 'bg-warning', 'filter' => 'active'],
-                            ['label' => 'Blocked Users', 'value' => $dashboardData['blockUser'], 'icon' => 'fas fa-user-slash', 'bg' => 'bg-danger', 'filter' => 'blocked'],
-                            ['label' => 'New Users', 'value' => $dashboardData['newUser'], 'icon' => 'fas fa-user-plus', 'bg' => 'bg-primary', 'filter' => 'new'],
-                        ];
-                    @endphp
 
+                @php
+                    $users = [
+                        [
+                            'label' => 'Total Users',
+                            'value' => $dashboardData['totalUser'],
+                            'icon' => 'fas fa-user',
+                            'bg' => 'bg-success',
+                            'filter' => 'all',
+                        ],
+                        [
+                            'label' => 'Active Users',
+                            'value' => $dashboardData['activeUser'],
+                            'icon' => 'fas fa-users-cog',
+                            'bg' => 'bg-warning',
+                            'filter' => 'active',
+                        ],
+                        [
+                            'label' => 'Blocked Users',
+                            'value' => $dashboardData['blockUser'],
+                            'icon' => 'fas fa-user-slash',
+                            'bg' => 'bg-danger',
+                            'filter' => 'blocked',
+                        ],
+                        [
+                            'label' => 'New Users',
+                            'value' => $dashboardData['newUser'],
+                            'icon' => 'fas fa-user-plus',
+                            'bg' => 'bg-primary',
+                            'filter' => 'new',
+                        ],
+                    ];
+                @endphp
+
+                <div class="d-flex flex-column gap-3">
                     @foreach ($users as $user)
-                        <div class="col-md-3">
-                            <a href="{{ route('admin.users.index', ['filter' => $user['filter']]) }}" class="text-decoration-none">
-                                <div class="d-flex justify-content-between align-items-center border rounded p-3 h-100 bg-light hover-shadow">
-                                    <div class="d-flex align-items-center">
-                                        <div class="icon-box {{ $user['bg'] }} bg-opacity-75 text-white rounded d-flex justify-content-center align-items-center me-3" style="width: 48px; height: 48px;">
-                                            <i class="{{ $user['icon'] }}"></i>
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold fs-5">{{ $user['value'] }}</div>
-                                            <small class="text-muted">{{ $user['label'] }}</small>
-                                        </div>
+                        <a href="{{ route('admin.users.index', ['filter' => $user['filter']]) }}"
+                           class="text-decoration-none">
+                            <div class="d-flex justify-content-between align-items-center border rounded p-3 bg-light hover-shadow">
+                                <div class="d-flex align-items-center">
+                                    <div class="icon-box {{ $user['bg'] }} bg-opacity-75 text-white rounded d-flex justify-content-center align-items-center me-3 flex-shrink-0"
+                                         style="width: 48px; height: 48px;">
+                                        <i class="{{ $user['icon'] }}"></i>
                                     </div>
-                                    <i class="fas fa-arrow-right text-muted"></i>
+
+                                    <div>
+                                        <div class="fw-bold fs-5 text-dark">
+                                            {{ number_format($user['value']) }}
+                                        </div>
+                                        <small class="text-muted">{{ $user['label'] }}</small>
+                                    </div>
                                 </div>
-                            </a>
-                        </div>
+
+                                <i class="fas fa-arrow-right text-muted"></i>
+                            </div>
+                        </a>
                     @endforeach
                 </div>
             </div>
-        </div>
 
+            {{-- Right: Larger Country Pie Chart --}}
+            <div class="col-lg-7">
+                <h5 class="card-title fw-bold mb-3">Users by Country</h5>
+
+                <div class="d-flex justify-content-center align-items-center">
+                    <div class="d-flex justify-content-center">
+                        <canvas id="countryPieChart" style="max-width:100%; height:300px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
 
         {{-- Deposit Wallet Section --}}
         <div class="card shadow-sm mb-4 border-0">
@@ -91,45 +126,6 @@
                                         <div>
                                             <div class="fw-bold fs-5">${{ $deposit['value'] }}</div>
                                             <small class="text-muted">{{ $deposit['label'] }}</small>
-                                        </div>
-                                    </div>
-                                    <i class="fas fa-arrow-right text-muted"></i>
-                                </div>
-                            </a>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-
-
-        {{-- Active Wallet Section --}}
-        <div class="card shadow-sm mb-4 border-0">
-            <div class="card-body">
-                <h5 class="card-title fw-bold mb-4">Active Wallet Report</h5>
-                <div class="row g-4">
-                    @php
-                        $activeWallets = [
-                            ['label' => 'Total Active Wallet', 'value' => number_format($dashboardData['totalActiveDeposits'], 2), 'icon' => 'fas fa-hand-holding-usd', 'bg' => 'bg-success'],
-                            ['label' => 'Today Active Wallet', 'value' => number_format($dashboardData['todayActiveDeposits'], 2), 'icon' => 'fas fa-hand-holding-usd', 'bg' => 'bg-warning'],
-                            ['label' => 'Total Auto Active Deposit', 'value' => number_format($dashboardData['autoActiveDeposits'], 2), 'icon' => 'fas fa-robot', 'bg' => 'bg-primary'],
-                            ['label' => 'Total Manual Active Deposit', 'value' => number_format($dashboardData['manualActiveDeposits'], 2), 'icon' => 'fas fa-hand-paper', 'bg' => 'bg-secondary'],
-                            ['label' => 'Last 7 Days Active Wallet', 'value' => number_format($dashboardData['last7DaysActiveDeposits'], 2), 'icon' => 'fas fa-hand-holding-usd', 'bg' => 'bg-info'],
-                            ['label' => 'Last 30 Days Active Wallet', 'value' => number_format($dashboardData['last30DaysActiveDeposits'], 2), 'icon' => 'fas fa-calendar-alt', 'bg' => 'bg-danger'],
-                        ];
-                    @endphp
-
-                    @foreach ($activeWallets as $wallet)
-                        <div class="col-md-6">
-                            <a href="{{ route('deposit.index') }}" class="text-decoration-none text-black">
-                                <div class="d-flex justify-content-between align-items-center border rounded p-3 h-100 bg-light hover-shadow">
-                                    <div class="d-flex align-items-center">
-                                        <div class="icon-box {{ $wallet['bg'] }} bg-opacity-75 text-white rounded d-flex justify-content-center align-items-center me-3" style="width: 48px; height: 48px;">
-                                            <i class="{{ $wallet['icon'] }}"></i>
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold fs-5">${{ $wallet['value'] }}</div>
-                                            <small class="text-muted">{{ $wallet['label'] }}</small>
                                         </div>
                                     </div>
                                     <i class="fas fa-arrow-right text-muted"></i>
@@ -179,7 +175,7 @@
         </div>
 
         {{-- Code Details Section --}}
-        <div class="card shadow-sm mb-4 border-0">
+        {{-- <div class="card shadow-sm mb-4 border-0">
             <div class="card-body">
                 <h5 class="card-title fw-bold mb-4">Code Details</h5>
                 <div class="row g-4">
@@ -212,7 +208,7 @@
                     @endforeach
                 </div>
             </div>
-        </div>
+        </div> --}}
 
 {{-- Investment Details Section --}}
         <div class="card shadow-sm mb-4 border-0">

@@ -2,11 +2,11 @@
     <button class="btn btn-soft" id="sideToggle" aria-label="Toggle sidebar">
         <i class="bi bi-list"></i>
     </button>
-    <div class="search d-none d-md-block">
+    {{-- <div class="search d-none d-md-block">
         <input type="search" id="quickSearch" class="form-control pill"
             placeholder="Search transactions" aria-label="Search transactions">
         <kbd>Ctrl K</kbd>
-    </div>
+    </div> --}}
     <div class="ms-auto d-flex gap-2">
         <div class="dropdown">
             <button class="btn btn-soft position-relative" data-bs-toggle="dropdown"

@@ -21,7 +21,7 @@
             <input type="date" name="to_date" class="form-control w-auto" value="{{ request('to_date') }}">
 
             <!-- Filter Button -->
-            <button type="submit" class="btn btn-primary">Filter</button>
+            <button type="submit" class="btn btn-gold">Filter</button>
 
             <!-- Reset Button -->
             @if(request()->has('search') || request()->has('from_date') || request()->has('to_date'))

@@ -19,22 +19,9 @@ return new class extends Migration
             $table->decimal('min_invest', 15, 2);
             $table->integer('direct_referral')->default(0);
             $table->decimal('commission', 5, 2)->default(0);
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
-                $defaultLevels = [];
-                for ($i = 1; $i <= 10; $i++) {
-                    $defaultLevels[] = [
-                        'level' => $i,
-                        'level_name' => "Level $i",
-                        'min_invest' => 0,
-                        'direct_referral' => 0,
-                        'commission' => 0,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
-                }
-
-                DB::table('level_commissions')->insert($defaultLevels);
     }
 
     /**

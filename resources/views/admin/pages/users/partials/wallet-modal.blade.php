@@ -11,7 +11,6 @@
                 <div class="modal-body">
                     <select name="wallet_type" class="form-control mb-2" required>
                         <option value="deposit_wallet">Deposit Wallet</option>
-                        <option value="active_wallet">Active Wallet</option>
                         <option value="profit_wallet">Profit Wallet</option>
                     </select>
                     <input type="number" step="0.01" name="amount" class="form-control mb-2" placeholder="Amount" required>

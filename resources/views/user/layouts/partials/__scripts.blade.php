@@ -13,6 +13,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <script defer src="{{ asset('assets/user/js/app.js') }}"></script>
+<script src="{{ asset('assets/user/js/local-time.js') }}" defer></script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function () {
@@ -166,5 +167,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
 });
 </script>
+
 
 @stack('scripts')

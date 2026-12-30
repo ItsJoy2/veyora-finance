@@ -10,11 +10,11 @@
     <form action="{{ route('admin.referral.settings.update') }}" method="POST">
         @csrf
         <div class="mb-3">
-            <label>Invest Level 1 ($)</label>
+            <label>Referral Bonus (%)</label>
             <input type="number" step="0.01" name="invest_level_1" value="{{ $settings->invest_level_1 }}" class="form-control">
         </div>
 
-        <div class="mb-3">
+        {{-- <div class="mb-3">
             <label>ROI level 1 Bonus: (%)</label>
             <input type="number" step="0.01" name="roi_level_1" value="{{ $settings->roi_level_1 }}" class="form-control">
         </div>
@@ -26,7 +26,7 @@
         <div class="mb-3">
             <label>ROI level 3 Bonus: (%)</label>
             <input type="number" name="roi_level_3" value="{{ $settings->roi_level_3 }}" class="form-control">
-        </div>
+        </div> --}}
 
         <button type="submit" class="btn btn-primary">Update</button>
     </form>

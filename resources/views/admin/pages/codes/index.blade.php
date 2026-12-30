@@ -4,7 +4,7 @@
     <div class="card">
         <div class="card-header">
             <h4>Code Management</h4>
-{{--            <a href="{{ route('codes.create') }}" class="btn btn-primary btn-sm float-end">+ Add Code</a>--}}
+{{--            <a href="{{ route('codes.create') }}" class="btn btn-gold btn-sm float-end">+ Add Code</a>--}}
         </div>
         <div class="card-body">
             @if(session('success'))

@@ -15,8 +15,10 @@ return new class extends Migration
             $table->id();
             $table->string('transaction_id')->unique();
             $table->enum('wallet_type', ['deposit', 'active']);
+            $table->enum('remark', ['auto', 'manual'])->default('auto');
             $table->unsignedBigInteger('user_id');
             $table->decimal('amount', 15, 2);
+            
             $table->boolean('status')->default(false);
             $table->timestamps();
         });

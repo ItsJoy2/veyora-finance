@@ -37,8 +37,7 @@ class AuthController extends Controller
 
         $this->authService->login($validated);
 
-        return redirect()->intended('/dashboard')
-            ->with('success', 'Welcome back!');
+        return redirect()->route('user.dashboard')->with('success', 'Welcome back!');
     }
 
     /**

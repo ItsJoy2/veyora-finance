@@ -81,8 +81,8 @@
                     <th>Interest</th>
                     <th>Duration</th>
                     <th>Return Type</th>
-                    <th>Stock</th>
-                    <th>Total Sell</th>
+                    {{-- <th>Stock</th>
+                    <th>Total Sell</th> --}}
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -96,8 +96,8 @@
                         <td>{{ $plan->interest_rate }}%</td>
                         <td>{{ $plan->duration == 0 ? 'Unlimited' : $plan->duration . ' days' }}</td>
                         <td>{{ ucfirst($plan->return_type) }}</td>
-                        <td>${{ $plan->stock }}</td>
-                        <td>${{ $plan->total_sell }}</td>
+                        {{-- <td>${{ $plan->stock }}</td>
+                        <td>${{ $plan->total_sell }}</td> --}}
                         <td>
                             <span class="badge {{ $plan->active ? 'bg-success' : 'bg-danger' }}">
                                 {{ $plan->active ? 'Active' : 'Inactive' }}
@@ -114,7 +114,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="9" class="text-center">No plans found.</td>
+                        <td colspan="7" class="text-center">No plans found.</td>
                     </tr>
                 @endforelse
                 </tbody>

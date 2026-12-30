@@ -3,26 +3,21 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\CronController;
 use App\Http\Controllers\HolidayController;
-use App\Http\Controllers\admin\KycController;
-use App\Http\Controllers\admin\CodesController;
-use App\Http\Controllers\admin\PlansController;
-use App\Http\Controllers\admin\UsersController;
-use App\Http\Controllers\admin\DepositController;
-use App\Http\Controllers\admin\WithdrawController;
-use App\Http\Controllers\admin\TransactionsController;
-use App\Http\Controllers\admin\AdminDashboardController;
-use App\Http\Controllers\admin\GeneralSettingsController;
-use App\Http\Controllers\admin\LevelCommissionController;
-use App\Http\Controllers\admin\TransferSettingController;
-use App\Http\Controllers\admin\WithdrawSettingsController;
-use App\Http\Controllers\admin\ReferralsSettingsController;
+use App\Http\Controllers\Admin\KycController;
+use App\Http\Controllers\Admin\CodesController;
+use App\Http\Controllers\Admin\PlansController;
+use App\Http\Controllers\Admin\UsersController;
+use App\Http\Controllers\Admin\DepositController;
+use App\Http\Controllers\Admin\WithdrawController;
+use App\Http\Controllers\Admin\TransactionsController;
+use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\GeneralSettingsController;
+use App\Http\Controllers\Admin\LevelCommissionController;
+use App\Http\Controllers\Admin\TransferSettingController;
+use App\Http\Controllers\Admin\WithdrawSettingsController;
+use App\Http\Controllers\Admin\ReferralsSettingsController;
 
-// Route::get('/', function () {
-//     return redirect()->route('dashboard');
-// });
 
-Route::get('/', fn () => view('user.index'))->name('home');
-Route::get('/otp', fn () => view('user.pages.auth.otp'))->name('otp');
 
 Route::get('admin/dashboard',[AdminDashboardController::class,'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -88,10 +83,14 @@ Route::post('users/toggle-block/{user}', [UsersController::class,'toggleBlock'])
     Route::get('codes', [CodesController::class, 'index'])->name('codes.index');
 
     // level commission 
-    Route::get('/level-commissions', [LevelCommissionController::class, 'index'])
-        ->name('admin.level_commissions.index');
-    Route::post('/level-commissions/update', [LevelCommissionController::class, 'update'])
-        ->name('admin.level_commissions.update');
+    Route::controller(LevelCommissionController::class)->group(function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{levelCommission}/edit', 'edit')->name('edit');
+        Route::put('/{levelCommission}', 'update')->name('update');
+        Route::delete('/{levelCommission}', 'destroy')->name('destroy');
+    });
 
         //transfer settings
     Route::get('/transfer-settings', [TransferSettingController::class, 'index'])
@@ -104,4 +103,4 @@ Route::post('users/toggle-block/{user}', [UsersController::class,'toggleBlock'])
 });
 
 require __DIR__.'/auth.php';
-require __DIR__.'/auths.php';
+require __DIR__.'/user.php';

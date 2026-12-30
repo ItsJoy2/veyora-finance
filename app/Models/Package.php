@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Package extends Model
 {
     protected $table = 'package';
+
     protected $fillable = [
         'name',
         'price',
@@ -16,5 +17,13 @@ class Package extends Model
         'stock',
         'total_sell',
         'active',
-        'type',];
+        'type',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'active' => 'boolean',
+        ];
     }
+}
