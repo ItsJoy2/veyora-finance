@@ -18,10 +18,21 @@ Route::get('/session-check', function () {
         'csrf_token' => csrf_token(),
     ]);
 });
+Route::get('/cookie-check', function () {
+    return response('Cookie test')
+        ->cookie(
+            'veyora_test',
+            'cookie-working',
+            120,
+            '/',
+            'veyora.finance',
+            true,
+            true,
+            false,
+            'lax'
+        );
+});
 
-    Route::get('/', function () {
-        return redirect()->route('home');
-    });
     Route::get('/', fn () => view('user.index'))->name('home');
 
     Route::get('/login', function () {
