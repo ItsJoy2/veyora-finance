@@ -9,7 +9,15 @@ use App\Http\Controllers\User\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 
+Route::get('/session-check', function () {
+    session()->put('session_test', 'veyora-working');
 
+    return response()->json([
+        'session_id' => session()->getId(),
+        'session_value' => session()->get('session_test'),
+        'csrf_token' => csrf_token(),
+    ]);
+});
 
     Route::get('/', function () {
         return redirect()->route('home');
