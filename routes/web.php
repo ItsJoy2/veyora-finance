@@ -112,31 +112,6 @@ require __DIR__.'/auth.php';
 
 
 
-
-Route::get('/session-check', function () {
-    session()->put('session_test', 'veyora-working');
-
-    return response()->json([
-        'session_id' => session()->getId(),
-        'session_value' => session()->get('session_test'),
-        'csrf_token' => csrf_token(),
-    ]);
-});
-Route::get('/cookie-check', function () {
-    return response('Cookie test')
-        ->cookie(
-            'veyora_test',
-            'cookie-working',
-            120,
-            '/',
-            null,
-            true,
-            true,
-            false,
-            'lax'
-        );
-});
-
     Route::get('/', fn () => view('user.index'))->name('home');
 
     Route::get('/login', function () {
