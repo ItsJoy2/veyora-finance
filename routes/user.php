@@ -25,7 +25,7 @@ Route::get('/cookie-check', function () {
             'cookie-working',
             120,
             '/',
-            'veyora.finance',
+            null,
             true,
             true,
             false,
