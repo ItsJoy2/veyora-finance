@@ -8,7 +8,7 @@ use App\Models\Transactions;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 
-class DashboardController extends Controller
+class DepositController extends Controller
 {
     public function index(): View
     {
