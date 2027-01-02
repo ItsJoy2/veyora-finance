@@ -1,3 +1,4 @@
+
 <?php
 
 namespace App\Console\Commands;
@@ -8,6 +9,7 @@ use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Throwable;
 
 class ProcessInvestmentRoi extends Command
@@ -30,7 +32,13 @@ class ProcessInvestmentRoi extends Command
             ->chunkById(100, function ($investments) {
                 foreach ($investments as $item) {
                     try {
-                        $this->processInvestment($item->id);
+                        $result = $this->processInvestment($item->id);
+
+                        $this->processed += $result['processed'];
+
+                        if ($result['completed']) {
+                            $this->completed++;
+                        }
                     } catch (Throwable $exception) {
                         $this->failed++;
 
@@ -51,10 +59,9 @@ class ProcessInvestmentRoi extends Command
         return self::SUCCESS;
     }
 
-    private function processInvestment(int $investmentId): void
+    private function processInvestment(int $investmentId): array
     {
-        DB::transaction(function () use ($investmentId) {
-
+        return DB::transaction(function () use ($investmentId) {
             $investment = Investor::query()
                 ->whereKey($investmentId)
                 ->lockForUpdate()
@@ -63,37 +70,48 @@ class ProcessInvestmentRoi extends Command
             if (
                 !$investment ||
                 (int) $investment->status !== 1 ||
-                !$investment->next_cron ||
-                $investment->next_cron->gt(now())
+                !$investment->next_cron
             ) {
-                return;
+                return [
+                    'processed' => 0,
+                    'completed' => false,
+                ];
             }
 
             $interval = $this->getIntervalDays(
                 $investment->return_type
             );
 
-            if ($interval === 0) {
-                throw new \RuntimeException('Invalid return type.');
+            if ($interval <= 0) {
+                throw new RuntimeException('Invalid return type.');
             }
 
-            $duration = (int) $investment->duration;
-            $received = (int) $investment->total_receive;
-            $receivedDays = (int) $investment->total_receive_day;
+            $startDate = Carbon::parse($investment->start_date);
+            $endDate = $startDate->copy()->addDays(
+                (int) $investment->duration
+            );
 
-            if ($duration <= 0 || $receivedDays >= $duration) {
-                $investment->update(['status' => 0]);
-                $this->completed++;
+            $now = now();
 
-                return;
+            $nextCron = Carbon::parse($investment->next_cron);
+
+            if ($nextCron->gt($now)) {
+                return [
+                    'processed' => 0,
+                    'completed' => false,
+                ];
             }
 
-            // Check whether another complete ROI cycle fits.
-            if (($duration - $receivedDays) < $interval) {
-                $investment->update(['status' => 0]);
-                $this->completed++;
+            // Stop investment if duration has already expired.
+            if ($nextCron->gt($endDate)) {
+                $investment->update([
+                    'status' => 0,
+                ]);
 
-                return;
+                return [
+                    'processed' => 0,
+                    'completed' => true,
+                ];
             }
 
             $user = User::query()
@@ -102,46 +120,56 @@ class ProcessInvestmentRoi extends Command
                 ->first();
 
             if (!$user) {
-                $investment->update(['status' => 0]);
-                $this->completed++;
+                $investment->update([
+                    'status' => 0,
+                ]);
 
-                return;
+                return [
+                    'processed' => 0,
+                    'completed' => true,
+                ];
             }
 
             $package = $investment->package;
 
             if (!$package) {
-                $investment->update(['status' => 0]);
-                $this->completed++;
+                $investment->update([
+                    'status' => 0,
+                ]);
 
-                return;
+                return [
+                    'processed' => 0,
+                    'completed' => true,
+                ];
             }
 
-            $amount = (float) $investment->investment;
-            $rate = (float) $package->interest_rate;
-
-            $roi = round(($amount * $rate) / 100, 8);
+            $roi = round(
+                ((float) $investment->investment *
+                    (float) $package->interest_rate) / 100,
+                8
+            );
 
             if ($roi <= 0) {
-                throw new \RuntimeException('Invalid ROI amount.');
+                throw new RuntimeException('Invalid ROI amount.');
             }
 
-            $nextCron = Carbon::parse($investment->next_cron);
             $lastCron = $investment->last_cron
                 ? Carbon::parse($investment->last_cron)
                 : null;
 
-            // Process all due and eligible ROI cycles.
-            while ($nextCron->lte(now())) {
+            $received = (int) $investment->total_receive;
+            $receivedDays = (int) $investment->total_receive_day;
 
-                $remainingDays = $duration - $receivedDays;
+            $processed = 0;
 
-                // Do not pay for an incomplete final cycle.
-                if ($remainingDays < $interval) {
-                    break;
-                }
+            // Process every due ROI cycle within investment duration.
+            while (
+                $nextCron->lte($now) &&
+                $nextCron->lte($endDate)
+            ) {
+                $received++;
 
-                // Credit user's profit wallet.
+                // Credit profit wallet.
                 $user->profit_wallet = round(
                     (float) $user->profit_wallet + $roi,
                     8
@@ -149,12 +177,12 @@ class ProcessInvestmentRoi extends Command
 
                 $user->save();
 
-                // Create transaction history.
+                // Save ROI transaction.
                 Transactions::create([
                     'transaction_id' => Transactions::generateTransactionId(),
                     'user_id' => $user->id,
                     'amount' => $roi,
-                    'wallet_type' => 'profit_wallet',
+                    'wallet_type' => 'profit',
                     'type' => '+',
                     'remark' => 'interest',
                     'details' => 'ROI bonus for package: '
@@ -162,45 +190,46 @@ class ProcessInvestmentRoi extends Command
                         . ' | Investment ID: '
                         . $investment->id
                         . ' | ROI number: '
-                        . ($received + 1),
+                        . $received,
                     'status' => 'Completed',
                     'currency' => 'USDT',
                 ]);
 
-                // Update received counters.
-                $received++;
                 $receivedDays += $interval;
 
                 $lastCron = $nextCron->copy();
 
-                // Set next ROI date.
-                $nextCron = $this->getNextCron(
-                    $nextCron,
-                    $investment->return_type
-                );
+                // Calculate next ROI date based on return type.
+                $nextCron = $nextCron->copy()->addDays($interval);
 
-                $this->processed++;
+                $processed++;
             }
 
             $investment->total_receive = $received;
             $investment->total_receive_day = $receivedDays;
             $investment->last_cron = $lastCron;
+            $investment->next_cron = $nextCron;
 
-            // Stop investment if another complete cycle is not possible.
-            if (($duration - $receivedDays) < $interval) {
+            // Complete only when investment duration has expired
+            // and there is no remaining scheduled ROI date.
+            $isCompleted = $now->gte($endDate)
+                && $nextCron->gt($endDate);
+
+            if ($isCompleted) {
                 $investment->status = 0;
-                $this->completed++;
-            } else {
-                $investment->next_cron = $nextCron;
             }
 
             $investment->save();
 
+            return [
+                'processed' => $processed,
+                'completed' => $isCompleted,
+            ];
         }, 3);
     }
 
     /**
-     * Get fixed ROI interval in days.
+     * Get ROI interval in fixed days.
      */
     private function getIntervalDays(string $returnType): int
     {
@@ -211,21 +240,5 @@ class ProcessInvestmentRoi extends Command
             'yearly' => 365,
             default => 0,
         };
-    }
-
-    /**
-     * Calculate next ROI date using fixed day intervals.
-     */
-    private function getNextCron(
-        Carbon $date,
-        string $returnType
-    ): Carbon {
-        $interval = $this->getIntervalDays($returnType);
-
-        if ($interval === 0) {
-            throw new \RuntimeException('Invalid return type.');
-        }
-
-        return $date->copy()->addDays($interval);
     }
 }
