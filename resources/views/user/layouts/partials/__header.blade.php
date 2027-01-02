@@ -46,7 +46,7 @@
                     <a class="dropdown-item" href="#">Security</a>
                 </li>
                 <li>
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('user.logout') }}">
                                 @csrf
                                 <button type="submit" class="dropdown-item">Sign out</button>
                             </form>

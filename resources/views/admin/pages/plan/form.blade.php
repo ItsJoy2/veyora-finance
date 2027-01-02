@@ -17,12 +17,6 @@
 </div>
 
 <div class="form-group">
-    <label>Duration (days)</label>
-    <input type="number" name="duration" class="form-control"
-           value="{{ old('duration', $plan->duration ?? '') }}" required>
-</div>
-
-<div class="form-group">
     <label>Return Type</label>
     <select name="return_type" class="form-control" required>
         <option value="daily" {{ old('return_type', $plan->return_type ?? '') == 'daily' ? 'selected' : '' }}>Daily</option>
@@ -31,6 +25,14 @@
         <option value="yearly" {{ old('return_type', $plan->return_type ?? '') == 'yearly' ? 'selected' : '' }}>Yearly</option>
     </select>
 </div>
+
+<div class="form-group">
+    <label>Duration</label>
+    <input type="number" name="duration" class="form-control"
+           value="{{ old('duration', $plan->duration ?? '') }}" required>
+</div>
+
+
     <input type="number" name="stock" class="form-control"
            value="0" required hidden>
 {{-- <div class="form-group">
